@@ -4,8 +4,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight, ArrowUpRight, Boxes, Check, Clapperboard, CloudCog, Code2,
-  GraduationCap, Layers3, MapPin, Megaphone, Menu, MessageCircle, MessagesSquare,
-  Monitor, PenTool, Phone, ShieldCheck, ShoppingBag, Sparkles, X,
+  Github, GraduationCap, Layers3, Linkedin, Mail, MapPin, Megaphone, Menu,
+  MessageCircle, MessagesSquare, Monitor, PenTool, Phone, ShieldCheck, ShoppingBag,
+  Sparkles, X,
 } from 'lucide-react';
 import { courses, type CourseCategory } from './data/courses';
 import { institute } from './data/institute';
@@ -23,6 +24,8 @@ const categories: CourseCategory[] = [
   'Business & E-Commerce',
   'Professional & Foundational',
 ];
+
+const heroImage = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=90';
 
 const whatsappUrl = (course?: string) =>
   `${institute.whatsapp}?text=${encodeURIComponent(
@@ -47,6 +50,154 @@ function App() {
       frame = requestAnimationFrame(raf);
       lenis.on('scroll', ScrollTrigger.update);
     }
+
+    const cursor = document.querySelector<HTMLElement>('.custom-cursor');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let cursorFrame = 0;
+    let cursorX = 0;
+    let cursorY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let cursorPositioned = false;
+    const placeCursor = () => {
+      cursor?.style.setProperty('transform', `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`);
+    };
+    const animateCursor = () => {
+      cursorX += (targetX - cursorX) * 0.2;
+      cursorY += (targetY - cursorY) * 0.2;
+      placeCursor();
+      if (Math.abs(targetX - cursorX) > 0.15 || Math.abs(targetY - cursorY) > 0.15) {
+        cursorFrame = requestAnimationFrame(animateCursor);
+      } else {
+        cursorFrame = 0;
+      }
+    };
+    const hideCursor = () => {
+      cursor?.classList.remove('is-visible', 'is-hovering');
+      cursorPositioned = false;
+      cancelAnimationFrame(cursorFrame);
+      cursorFrame = 0;
+    };
+    const onCursorMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch' || !cursor) return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!cursorPositioned) {
+        cursorX = targetX;
+        cursorY = targetY;
+        cursorPositioned = true;
+        placeCursor();
+        cursor.classList.add('is-visible');
+        return;
+      }
+      if (!cursorFrame) cursorFrame = requestAnimationFrame(animateCursor);
+    };
+    const onCursorOver = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target.closest('a, button, [role="button"], input, textarea, select') : null;
+      if (target) cursor?.classList.add('is-hovering');
+    };
+    const onCursorOut = (event: PointerEvent) => {
+      const from = event.target instanceof Element ? event.target.closest('a, button, [role="button"], input, textarea, select') : null;
+      const to = event.relatedTarget instanceof Element ? event.relatedTarget.closest('a, button, [role="button"], input, textarea, select') : null;
+      if (from && from !== to) cursor?.classList.remove('is-hovering');
+      if (!event.relatedTarget) hideCursor();
+    };
+    const cursorEnabled = Boolean(cursor && finePointer && !reducedMotion);
+    if (cursorEnabled) {
+      document.addEventListener('pointermove', onCursorMove, { passive: true });
+      document.addEventListener('pointerover', onCursorOver);
+      document.addEventListener('pointerout', onCursorOut);
+      window.addEventListener('blur', hideCursor);
+    }
+
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const orbitField = hero?.querySelector<HTMLElement>('.hero-orbits');
+    const orbitParticles = Array.from(orbitField?.querySelectorAll<HTMLElement>('.hero-orbit-track > i') ?? [])
+      .map((element, index) => ({
+        element,
+        x: 0,
+        y: 0,
+        radius: 155 + index * 18,
+        strength: 0.88 + (index % 3) * 0.1,
+        displacement: 24 + index * 5,
+        seedAngle: index * 2.399963,
+      }));
+    let particleFrame = 0;
+    let particlePointerActive = false;
+    let particlePointerX = 0;
+    let particlePointerY = 0;
+    let previousParticleTime = 0;
+    const particleInteractionEnabled = Boolean(hero && orbitField && orbitParticles.length && finePointer && !reducedMotion);
+    const animateParticles = (time: number) => {
+      particleFrame = 0;
+      const elapsed = previousParticleTime ? Math.min(time - previousParticleTime, 48) : 16;
+      previousParticleTime = time;
+      const easing = 1 - Math.exp(-elapsed / 95);
+      let particlesReturning = false;
+
+      orbitParticles.forEach((particle) => {
+        const track = particle.element.parentElement;
+        if (!track) return;
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(track).transform);
+        const angle = Math.atan2(matrix.b, matrix.a);
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const bounds = particle.element.getBoundingClientRect();
+        const baseX = bounds.left + bounds.width / 2 - (cos * particle.x - sin * particle.y);
+        const baseY = bounds.top + bounds.height / 2 - (sin * particle.x + cos * particle.y);
+        const dx = baseX - particlePointerX;
+        const dy = baseY - particlePointerY;
+        const distance = Math.hypot(dx, dy);
+        const proximity = particlePointerActive ? Math.max(0, 1 - distance / particle.radius) : 0;
+        const falloff = proximity * proximity * (3 - 2 * proximity);
+        const directionX = distance > 0.001 ? dx / distance : Math.cos(particle.seedAngle);
+        const directionY = distance > 0.001 ? dy / distance : Math.sin(particle.seedAngle);
+        const targetScreenX = directionX * particle.displacement * particle.strength * falloff;
+        const targetScreenY = directionY * particle.displacement * particle.strength * falloff;
+        const targetX = cos * targetScreenX + sin * targetScreenY;
+        const targetY = -sin * targetScreenX + cos * targetScreenY;
+
+        particle.x += (targetX - particle.x) * easing;
+        particle.y += (targetY - particle.y) * easing;
+        if (Math.abs(particle.x - targetX) < 0.04 && Math.abs(particle.y - targetY) < 0.04) {
+          particle.x = targetX;
+          particle.y = targetY;
+        } else {
+          particlesReturning = true;
+        }
+        particle.element.style.setProperty('--repel-x', `${particle.x.toFixed(2)}px`);
+        particle.element.style.setProperty('--repel-y', `${particle.y.toFixed(2)}px`);
+      });
+
+      if (particlePointerActive || particlesReturning) {
+        particleFrame = requestAnimationFrame(animateParticles);
+      } else {
+        previousParticleTime = 0;
+      }
+    };
+    const scheduleParticleFrame = () => {
+      if (!particleFrame) particleFrame = requestAnimationFrame(animateParticles);
+    };
+    const onOrbitPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        particlePointerActive = false;
+      } else {
+        particlePointerX = event.clientX;
+        particlePointerY = event.clientY;
+        particlePointerActive = true;
+      }
+      scheduleParticleFrame();
+    };
+    const onOrbitPointerLeave = () => {
+      particlePointerActive = false;
+      scheduleParticleFrame();
+    };
+    if (particleInteractionEnabled && hero) {
+      hero.addEventListener('pointermove', onOrbitPointerMove, { passive: true });
+      hero.addEventListener('pointerleave', onOrbitPointerLeave);
+      window.addEventListener('blur', onOrbitPointerLeave);
+    }
+
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -56,8 +207,16 @@ function App() {
           { y: 30, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.2 },
         );
-        gsap.fromTo('.hero-photo', { clipPath: 'inset(0 0 100% 0)' }, {
-          clipPath: 'inset(0 0 0% 0)', duration: 1.25, ease: 'power3.inOut', delay: 0.25,
+        gsap.fromTo('.hero-image-backdrop', { clipPath: 'inset(0 0 0 100%)' }, {
+          clipPath: 'inset(0 0 0 0)', duration: 1.4, ease: 'power3.inOut', delay: 0.25,
+        });
+        gsap.fromTo('.hero-subject-cutout', { y: 38, opacity: 0 }, {
+          y: 0, opacity: 1, duration: 1.15, ease: 'power3.out', delay: 0.55,
+        });
+        gsap.to('.hero-orbits', {
+          yPercent: 10,
+          ease: 'none',
+          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
         });
         gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((element) => {
           gsap.fromTo(element,
@@ -92,6 +251,19 @@ function App() {
 
     return () => {
       cancelAnimationFrame(frame);
+      if (cursorEnabled) {
+        cancelAnimationFrame(cursorFrame);
+        document.removeEventListener('pointermove', onCursorMove);
+        document.removeEventListener('pointerover', onCursorOver);
+        document.removeEventListener('pointerout', onCursorOut);
+        window.removeEventListener('blur', hideCursor);
+      }
+      if (particleInteractionEnabled && hero) {
+        cancelAnimationFrame(particleFrame);
+        hero.removeEventListener('pointermove', onOrbitPointerMove);
+        hero.removeEventListener('pointerleave', onOrbitPointerLeave);
+        window.removeEventListener('blur', onOrbitPointerLeave);
+      }
       lenis?.destroy();
       window.removeEventListener('scroll', onScroll);
       animationContext.revert();
@@ -108,6 +280,7 @@ function App() {
   return (
     <>
       <div className="scroll-progress" aria-hidden="true" />
+      <div className="custom-cursor" aria-hidden="true" />
       <header className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
         <div className="nav-inner">
           <a className="brand" href="#top" aria-label="The Orbit Computer Academy home">
@@ -141,11 +314,21 @@ function App() {
 
       <main id="top">
         <section className="hero">
+          <div className="hero-image-backdrop" aria-hidden="true">
+            <img src={heroImage} alt="" fetchPriority="high" />
+          </div>
           <div className="hero-orbits" aria-hidden="true">
             <span className="hero-orbit-track hero-orbit-track-one"><i /></span>
             <span className="hero-orbit-track hero-orbit-track-two"><i /></span>
             <span className="hero-orbit-track hero-orbit-track-three"><i /></span>
           </div>
+          <svg className="hero-mask-definitions" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="hero-learner-cutout" clipPathUnits="objectBoundingBox">
+              <path d="M .25 .72 C .25 .68 .25 .64 .28 .6 C .32 .55 .37 .53 .42 .51 C .37 .45 .35 .39 .36 .32 C .37 .2 .43 .13 .5 .12 C .59 .1 .65 .17 .66 .28 C .67 .37 .63 .45 .59 .5 C .66 .53 .72 .58 .75 .64 C .77 .68 .77 .7 .78 .72 C .63 .74 .4 .74 .25 .72 Z" />
+              </clipPath>
+            </defs>
+          </svg>
           <div className="hero-inner">
             <div className="hero-copy">
               <p className="eyebrow hero-eyebrow" data-hero-item><span /> The Orbit Computer Academy</p>
@@ -160,17 +343,8 @@ function App() {
                 <a className="button button-primary" href="#courses">Explore Courses <ArrowRight size={18} /></a>
                 <a className="button button-quiet" href="#contact">Contact Us <ArrowUpRight size={17} /></a>
               </div>
-              <div className="hero-index" data-hero-item><span>01 / 04</span><i /> Learn. Apply. Advance.</div>
-            </div>
-            <div className="hero-visual">
-              <div className="hero-photo photo-frame" data-image-reveal>
-                <img
-                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=90"
-                  alt="Students working together around a laptop"
-                  fetchPriority="high"
-                />
-              </div>
-              <div className="hero-visual-footer">
+              <p className="hero-mantra" data-hero-item>Learn. Apply. Advance.</p>
+              <div className="hero-proof" data-hero-item>
                 <div className="hero-note">
                   <span className="note-mark">O</span>
                   <p><strong>12 learning paths</strong><br />One next step, at a time.</p>
@@ -180,6 +354,7 @@ function App() {
               </div>
             </div>
           </div>
+          <img className="hero-subject-cutout" src={heroImage} alt="Students collaborating around a laptop" fetchPriority="high" />
           <a className="hero-scroll" href="#about"><span>Scroll to discover</span><i /></a>
         </section>
 
@@ -380,6 +555,20 @@ function App() {
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} The Orbit Computer Academy</span>
           <a href="#top">Back to top <ArrowUpRight size={14} /></a>
+        </div>
+        <div className="container footer-credit">
+          <p>Designed &amp; Developed by <span>Raaim Mahmood</span></p>
+          <nav className="footer-socials" aria-label="Developer links">
+            <a href="https://github.com/RaaimMahmood" target="_blank" rel="noopener noreferrer" aria-label="Raaim Mahmood on GitHub">
+              <Github size={14} aria-hidden="true" /> GitHub
+            </a>
+            <a href="https://www.linkedin.com/in/raaimmahmood/" target="_blank" rel="noopener noreferrer" aria-label="Raaim Mahmood on LinkedIn">
+              <Linkedin size={14} aria-hidden="true" /> LinkedIn
+            </a>
+            <a href="mailto:raaim.mahmood@gmail.com" aria-label="Email Raaim Mahmood">
+              <Mail size={14} aria-hidden="true" /> Email
+            </a>
+          </nav>
         </div>
       </footer>
     </>
