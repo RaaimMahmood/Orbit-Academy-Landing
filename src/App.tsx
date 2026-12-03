@@ -26,6 +26,7 @@ const categories: CourseCategory[] = [
 ];
 
 const heroImage = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=90';
+const logoImage = `${import.meta.env.BASE_URL}logo.jpeg`;
 
 const whatsappUrl = (course?: string) =>
   `${institute.whatsapp}?text=${encodeURIComponent(
@@ -284,7 +285,7 @@ function App() {
       <header className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
         <div className="nav-inner">
           <a className="brand" href="#top" aria-label="The Orbit Computer Academy home">
-            <img src="/logo.jpeg" alt="The Orbit Computer Academy" />
+            <img src={logoImage} alt="The Orbit Computer Academy" />
           </a>
           <nav className="desktop-nav" aria-label="Main navigation">
             {navLinks.map(([label, href]) => (
@@ -544,7 +545,7 @@ function App() {
       <footer>
         <div className="container footer-main">
           <div className="footer-brand">
-            <img src="/logo.jpeg" alt="The Orbit Computer Academy" />
+            <img src={logoImage} alt="The Orbit Computer Academy" />
             <p>Practical IT and professional training for a changing digital world.</p>
           </div>
           <div className="footer-links">
