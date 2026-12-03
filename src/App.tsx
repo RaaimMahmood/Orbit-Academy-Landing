@@ -24,25 +24,6 @@ const categories: CourseCategory[] = [
   'Professional & Foundational',
 ];
 
-const categoryVisuals: Record<CourseCategory, { image: string; caption: string }> = {
-  'Design & Creative': {
-    image: 'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=85',
-    caption: 'Ideas, shaped by design',
-  },
-  'Technology & Development': {
-    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=85',
-    caption: 'Build for what comes next',
-  },
-  'Business & E-Commerce': {
-    image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85',
-    caption: 'Make good ideas work',
-  },
-  'Professional & Foundational': {
-    image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85',
-    caption: 'Start with strong foundations',
-  },
-};
-
 const whatsappUrl = (course?: string) =>
   `${institute.whatsapp}?text=${encodeURIComponent(
     course
@@ -56,14 +37,16 @@ function App() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const lenis = new Lenis({ duration: reducedMotion ? 0 : 1.1, smoothWheel: !reducedMotion });
+    const lenis = reducedMotion ? null : new Lenis({ duration: 1.1, smoothWheel: true });
     let frame = 0;
     const raf = (time: number) => {
-      lenis.raf(time);
+      lenis?.raf(time);
       frame = requestAnimationFrame(raf);
     };
-    frame = requestAnimationFrame(raf);
-    lenis.on('scroll', ScrollTrigger.update);
+    if (lenis) {
+      frame = requestAnimationFrame(raf);
+      lenis.on('scroll', ScrollTrigger.update);
+    }
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -109,7 +92,7 @@ function App() {
 
     return () => {
       cancelAnimationFrame(frame);
-      lenis.destroy();
+      lenis?.destroy();
       window.removeEventListener('scroll', onScroll);
       animationContext.revert();
     };
@@ -158,6 +141,11 @@ function App() {
 
       <main id="top">
         <section className="hero">
+          <div className="hero-orbits" aria-hidden="true">
+            <span className="hero-orbit-track hero-orbit-track-one"><i /></span>
+            <span className="hero-orbit-track hero-orbit-track-two"><i /></span>
+            <span className="hero-orbit-track hero-orbit-track-three"><i /></span>
+          </div>
           <div className="hero-inner">
             <div className="hero-copy">
               <p className="eyebrow hero-eyebrow" data-hero-item><span /> The Orbit Computer Academy</p>
@@ -182,12 +170,14 @@ function App() {
                   fetchPriority="high"
                 />
               </div>
-              <div className="hero-note">
-                <span className="note-mark">O</span>
-                <p><strong>12 learning paths</strong><br />One next step, at a time.</p>
-                <ArrowUpRight size={18} />
+              <div className="hero-visual-footer">
+                <div className="hero-note">
+                  <span className="note-mark">O</span>
+                  <p><strong>12 learning paths</strong><br />One next step, at a time.</p>
+                  <ArrowUpRight size={18} />
+                </div>
+                <span className="hero-photo-caption">Curiosity is a good place to begin.</span>
               </div>
-              <span className="hero-photo-caption">Curiosity is a good place to begin.</span>
             </div>
           </div>
           <a className="hero-scroll" href="#about"><span>Scroll to discover</span><i /></a>
@@ -195,8 +185,8 @@ function App() {
 
         <section className="about section" id="about">
           <div className="container about-grid">
-            <div className="about-visual" data-image-reveal>
-              <div className="about-photo photo-frame">
+            <div className="about-visual">
+              <div className="about-photo photo-frame" data-image-reveal>
                 <img
                   src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1400&q=85"
                   alt="Learner exploring new ideas on a laptop"
@@ -204,8 +194,10 @@ function App() {
                   data-parallax
                 />
               </div>
-              <div className="about-stamp"><span>THE</span><strong>ORBIT</strong><span>COMPUTER ACADEMY</span></div>
-              <span className="image-index">01 — A place to begin</span>
+              <div className="about-visual-footer">
+                <div className="about-stamp"><span>THE</span><strong>ORBIT</strong><span>COMPUTER ACADEMY</span></div>
+                <span className="image-index">01 — A place to begin</span>
+              </div>
             </div>
             <div className="about-copy" data-reveal>
               <p className="eyebrow"><span /> (01) — About Orbit</p>
@@ -233,9 +225,6 @@ function App() {
 
             {categories.map((category, categoryIndex) => {
               const categoryCourses = courses.filter((course) => course.category === category);
-              const [featuredCourse, ...moreCourses] = categoryCourses;
-              const visual = categoryVisuals[category];
-              const FeaturedIcon = featuredCourse ? iconMap[featuredCourse.icon] ?? Layers3 : Layers3;
               return (
                 <section className="course-category" key={category} aria-labelledby={`category-${categoryIndex}`}>
                   <div className="category-label" data-reveal>
@@ -243,46 +232,29 @@ function App() {
                     <h3 id={`category-${categoryIndex}`}>{category}</h3>
                     <span className="category-count">{String(categoryCourses.length).padStart(2, '0')} courses</span>
                   </div>
-                  {featuredCourse && (
-                    <div className="course-layout">
-                      <article className="course-feature" data-reveal>
-                        <div className="course-feature-image photo-frame">
-                          <img src={visual.image} alt="" loading="lazy" data-parallax />
-                          <span>{visual.caption}</span>
-                        </div>
-                        <div className="course-feature-copy">
-                          <div className="course-feature-meta">
-                            <span>0{courses.indexOf(featuredCourse) + 1}</span>
-                            <FeaturedIcon size={20} strokeWidth={1.6} />
-                          </div>
-                          <p className="course-kicker">A path to explore</p>
-                          <h4>{featuredCourse.title}</h4>
-                          <p className="course-description">{featuredCourse.description}</p>
-                          <a href={whatsappUrl(featuredCourse.title)} target="_blank" rel="noreferrer">
-                            Enquire about this course <ArrowUpRight size={17} />
-                          </a>
-                        </div>
-                      </article>
-                      <div className="course-list">
-                        {moreCourses.map((course) => {
-                          const Icon = iconMap[course.icon] ?? Layers3;
-                          return (
-                            <article className="course-row" data-reveal key={course.title}>
-                              <span className="course-row-number">{String(courses.indexOf(course) + 1).padStart(2, '0')}</span>
-                              <span className="course-row-icon"><Icon size={20} strokeWidth={1.6} /></span>
-                              <div>
-                                <h4>{course.title}</h4>
-                                <p>{course.description}</p>
+                    <div className="course-grid">
+                      {categoryCourses.map((course) => {
+                        const Icon = iconMap[course.icon] ?? Layers3;
+                        return (
+                          <article className="course-card" data-reveal key={course.title}>
+                            <div className="course-card-image photo-frame">
+                              <img src={course.image} alt={course.imageAlt} loading="lazy" />
+                            </div>
+                            <div className="course-card-copy">
+                              <div className="course-card-meta">
+                                <span>{String(courses.indexOf(course) + 1).padStart(2, '0')}</span>
+                                <Icon size={20} strokeWidth={1.6} />
                               </div>
-                              <a href={whatsappUrl(course.title)} target="_blank" rel="noreferrer" aria-label={`Enquire about ${course.title}`}>
-                                <ArrowUpRight size={19} />
+                              <h4>{course.title}</h4>
+                              <p>{course.description}</p>
+                              <a href={whatsappUrl(course.title)} target="_blank" rel="noreferrer">
+                                Enquire about this course <ArrowUpRight size={17} />
                               </a>
-                            </article>
-                          );
-                        })}
-                      </div>
+                            </div>
+                          </article>
+                        );
+                      })}
                     </div>
-                  )}
                 </section>
               );
             })}
