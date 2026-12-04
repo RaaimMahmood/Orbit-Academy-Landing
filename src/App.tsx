@@ -358,18 +358,6 @@ function App() {
             <span className="hero-orbit-track hero-orbit-track-one"><i /></span>
             <span className="hero-orbit-track hero-orbit-track-two"><i /></span>
             <span className="hero-orbit-track hero-orbit-track-three"><i /></span>
-            <div className="hero-orb">
-              <video
-                className="hero-orb-video"
-                src={`${import.meta.env.BASE_URL}gloiwngorb.mp4`}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden="true"
-              />
-            </div>
           </div>
           <div className="hero-inner">
             <div className="hero-copy">
