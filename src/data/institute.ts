@@ -5,6 +5,6 @@ export const institute = {
   phoneDisplay: '03377236875',
   phone: '+923377236875',
   whatsapp: 'https://wa.me/923377236875',
-  address: 'Kayani Plaza, First Floor, Opposite Allied Bank, Soan Gardens.',
-  maps: 'https://www.google.com/maps/search/?api=1&query=Kayani+Plaza+Soan+Gardens',
+  address: 'Kayani Plaza, First Floor, Opposite Allied Bank, Soan Gardens, Islamabad, Pakistan.',
+  maps: 'https://www.google.com/maps/search/?api=1&query=The%20Orbit%20Computer%20Academy',
 };

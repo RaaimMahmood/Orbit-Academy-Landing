@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1000" fill="none">
+  <defs>
+    <pattern id="grid" width="72" height="72" patternUnits="userSpaceOnUse">
+      <path d="M72 0H0V72" stroke="#c5d0c4" stroke-opacity=".14" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1.5" fill="#d9e7d8" fill-opacity=".26"/>
+    </pattern>
+    <linearGradient id="trace" x1="140" y1="0" x2="1650" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d5e6d4" stop-opacity=".06"/>
+      <stop offset=".52" stop-color="#d5e6d4" stop-opacity=".28"/>
+      <stop offset=".78" stop-color="#a8e55d" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#d5e6d4" stop-opacity=".07"/>
+    </linearGradient>
+  </defs>
+  <rect width="1800" height="1000" fill="url(#grid)" opacity=".34"/>
+  <g stroke="url(#trace)" stroke-width="1.4">
+    <path d="M0 187H131L171 227H326L366 187H472"/>
+    <path d="M0 235H105L144 274H272"/>
+    <path d="M0 768H120L160 728H302L341 767H424"/>
+    <path d="M0 820H220L258 858H370"/>
+    <path d="M1800 153H1678L1635 196H1500L1458 154H1360"/>
+    <path d="M1800 212H1715L1672 255H1545"/>
+    <path d="M1800 771H1669L1628 730H1516L1475 771H1374"/>
+    <path d="M1800 828H1680L1640 868H1510"/>
+    <path d="M282 0V94L322 134V224"/>
+    <path d="M410 0V60L450 100V159"/>
+    <path d="M1370 0V102L1330 142V232"/>
+    <path d="M1496 0V67L1458 105V175"/>
+    <path d="M332 1000V899L372 859V790"/>
+    <path d="M1454 1000V906L1414 866V790"/>
+  </g>
+  <g stroke="#c3ed8b" stroke-opacity=".34" stroke-width="1.5">
+    <path d="M104 187H131L171 227H252"/>
+    <path d="M1800 771H1669L1628 730H1574"/>
+    <path d="M1370 0V102L1330 142V182"/>
+  </g>
+  <g fill="#c9f28f">
+    <circle cx="326" cy="227" r="3" fill-opacity=".56"/>
+    <circle cx="302" cy="728" r="2.5" fill-opacity=".48"/>
+    <circle cx="1500" cy="196" r="2.5" fill-opacity=".52"/>
+    <circle cx="1516" cy="730" r="3" fill-opacity=".62"/>
+    <circle cx="450" cy="100" r="2.5" fill-opacity=".44"/>
+    <circle cx="1330" cy="142" r="3" fill-opacity=".6"/>
+  </g>
+</svg>

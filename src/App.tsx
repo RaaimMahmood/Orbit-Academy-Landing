@@ -25,7 +25,6 @@ const categories: CourseCategory[] = [
   'Professional & Foundational',
 ];
 
-const heroImage = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1800&q=90';
 const logoImage = `${import.meta.env.BASE_URL}logo.jpeg`;
 
 const whatsappUrl = (course?: string) =>
@@ -112,6 +111,7 @@ function App() {
     }
 
     const hero = document.querySelector<HTMLElement>('.hero');
+    const coursesSection = document.querySelector<HTMLElement>('.courses');
     const orbitField = hero?.querySelector<HTMLElement>('.hero-orbits');
     const orbitParticles = Array.from(orbitField?.querySelectorAll<HTMLElement>('.hero-orbit-track > i') ?? [])
       .map((element, index) => ({
@@ -199,6 +199,44 @@ function App() {
       window.addEventListener('blur', onOrbitPointerLeave);
     }
 
+    let coursesLightFrame = 0;
+    let coursesLightX = 0;
+    let coursesLightY = 0;
+    let coursesLightTargetX = 0;
+    let coursesLightTargetY = 0;
+    const coursesLightingEnabled = Boolean(coursesSection && finePointer && !reducedMotion);
+    const animateCoursesLighting = () => {
+      coursesLightFrame = 0;
+      coursesLightX += (coursesLightTargetX - coursesLightX) * 0.14;
+      coursesLightY += (coursesLightTargetY - coursesLightY) * 0.14;
+      coursesSection?.style.setProperty('--courses-pointer-x', `${coursesLightX.toFixed(2)}px`);
+      coursesSection?.style.setProperty('--courses-pointer-y', `${coursesLightY.toFixed(2)}px`);
+
+      if (Math.abs(coursesLightTargetX - coursesLightX) > 0.08 || Math.abs(coursesLightTargetY - coursesLightY) > 0.08) {
+        coursesLightFrame = requestAnimationFrame(animateCoursesLighting);
+      }
+    };
+    const scheduleCoursesLighting = () => {
+      if (!coursesLightFrame) coursesLightFrame = requestAnimationFrame(animateCoursesLighting);
+    };
+    const onCoursesPointerMove = (event: PointerEvent) => {
+      if (!coursesSection || event.pointerType === 'touch') return;
+      const bounds = coursesSection.getBoundingClientRect();
+      coursesLightTargetX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 16;
+      coursesLightTargetY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 16;
+      scheduleCoursesLighting();
+    };
+    const resetCoursesLighting = () => {
+      coursesLightTargetX = 0;
+      coursesLightTargetY = 0;
+      scheduleCoursesLighting();
+    };
+    if (coursesLightingEnabled && coursesSection) {
+      coursesSection.addEventListener('pointermove', onCoursesPointerMove, { passive: true });
+      coursesSection.addEventListener('pointerleave', resetCoursesLighting);
+      window.addEventListener('blur', resetCoursesLighting);
+    }
+
     const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -208,12 +246,6 @@ function App() {
           { y: 30, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power3.out', delay: 0.2 },
         );
-        gsap.fromTo('.hero-image-backdrop', { clipPath: 'inset(0 0 0 100%)' }, {
-          clipPath: 'inset(0 0 0 0)', duration: 1.4, ease: 'power3.inOut', delay: 0.25,
-        });
-        gsap.fromTo('.hero-subject-cutout', { y: 38, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 1.15, ease: 'power3.out', delay: 0.55,
-        });
         gsap.to('.hero-orbits', {
           yPercent: 10,
           ease: 'none',
@@ -265,6 +297,12 @@ function App() {
         hero.removeEventListener('pointerleave', onOrbitPointerLeave);
         window.removeEventListener('blur', onOrbitPointerLeave);
       }
+      if (coursesLightingEnabled && coursesSection) {
+        cancelAnimationFrame(coursesLightFrame);
+        coursesSection.removeEventListener('pointermove', onCoursesPointerMove);
+        coursesSection.removeEventListener('pointerleave', resetCoursesLighting);
+        window.removeEventListener('blur', resetCoursesLighting);
+      }
       lenis?.destroy();
       window.removeEventListener('scroll', onScroll);
       animationContext.revert();
@@ -315,21 +353,24 @@ function App() {
 
       <main id="top">
         <section className="hero">
-          <div className="hero-image-backdrop" aria-hidden="true">
-            <img src={heroImage} alt="" fetchPriority="high" />
-          </div>
+          <img className="hero-tech-background" src={`${import.meta.env.BASE_URL}hero-circuit.svg`} alt="" aria-hidden="true" />
           <div className="hero-orbits" aria-hidden="true">
             <span className="hero-orbit-track hero-orbit-track-one"><i /></span>
             <span className="hero-orbit-track hero-orbit-track-two"><i /></span>
             <span className="hero-orbit-track hero-orbit-track-three"><i /></span>
+            <div className="hero-orb">
+              <video
+                className="hero-orb-video"
+                src={`${import.meta.env.BASE_URL}gloiwngorb.mp4`}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden="true"
+              />
+            </div>
           </div>
-          <svg className="hero-mask-definitions" aria-hidden="true" focusable="false">
-            <defs>
-              <clipPath id="hero-learner-cutout" clipPathUnits="objectBoundingBox">
-              <path d="M .25 .72 C .25 .68 .25 .64 .28 .6 C .32 .55 .37 .53 .42 .51 C .37 .45 .35 .39 .36 .32 C .37 .2 .43 .13 .5 .12 C .59 .1 .65 .17 .66 .28 C .67 .37 .63 .45 .59 .5 C .66 .53 .72 .58 .75 .64 C .77 .68 .77 .7 .78 .72 C .63 .74 .4 .74 .25 .72 Z" />
-              </clipPath>
-            </defs>
-          </svg>
           <div className="hero-inner">
             <div className="hero-copy">
               <p className="eyebrow hero-eyebrow" data-hero-item><span /> The Orbit Computer Academy</p>
@@ -355,7 +396,6 @@ function App() {
               </div>
             </div>
           </div>
-          <img className="hero-subject-cutout" src={heroImage} alt="Students collaborating around a laptop" fetchPriority="high" />
           <a className="hero-scroll" href="#about"><span>Scroll to discover</span><i /></a>
         </section>
 
@@ -390,6 +430,12 @@ function App() {
         </section>
 
         <section className="courses section" id="courses">
+          <img
+            className="courses-artwork"
+            src={`${import.meta.env.BASE_URL}courses-atmosphere.svg`}
+            alt=""
+            aria-hidden="true"
+          />
           <div className="container">
             <div className="section-heading" data-reveal>
               <div>
@@ -523,7 +569,7 @@ function App() {
                 </div>
                 <div className="contact-actions">
                   <a className="button button-primary" href={whatsappUrl()} target="_blank" rel="noreferrer"><MessageCircle size={18} /> WhatsApp Enquiry</a>
-                  <a className="button button-secondary" href={institute.maps} target="_blank" rel="noreferrer"><MapPin size={18} /> Directions</a>
+                  <a className="button button-secondary" href={institute.maps} target="_blank" rel="noopener noreferrer"><MapPin size={18} /> Directions</a>
                 </div>
               </div>
               <div className="map-card" data-reveal>
@@ -533,9 +579,9 @@ function App() {
                 <div className="map-label">
                   <Check size={16} />
                   <div><small>Visit us at</small><strong>Kayani Plaza, Soan Gardens</strong></div>
-                  <a href={institute.maps} target="_blank" rel="noreferrer" aria-label="Get directions to Orbit"><ArrowUpRight size={18} /></a>
+                  <a href={institute.maps} target="_blank" rel="noopener noreferrer" aria-label="Get directions to Orbit"><ArrowUpRight size={18} /></a>
                 </div>
-                <a className="map-open" href={institute.maps} target="_blank" rel="noreferrer">Open in maps <ArrowUpRight size={15} /></a>
+                <a className="map-open" href={institute.maps} target="_blank" rel="noopener noreferrer">Open in maps <ArrowUpRight size={15} /></a>
               </div>
             </div>
           </div>
@@ -550,7 +596,7 @@ function App() {
           </div>
           <div className="footer-links">
             <div><small>Explore</small><a href="#courses">Courses</a><a href="#why">Why Orbit</a><a href="#about">About</a></div>
-            <div><small>Contact</small><a href={`tel:${institute.phone}`}>{institute.phoneDisplay}</a><a href={institute.maps} target="_blank" rel="noreferrer">Soan Gardens</a></div>
+            <div><small>Contact</small><a href={`tel:${institute.phone}`}>{institute.phoneDisplay}</a><a href={institute.maps} target="_blank" rel="noopener noreferrer">Soan Gardens</a></div>
           </div>
         </div>
         <div className="container footer-bottom">

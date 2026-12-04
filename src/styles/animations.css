@@ -6,7 +6,7 @@
   .hero-inner { padding-top: 132px; }
   .hero-copy { max-width: 970px; }
   .hero-title { font-size: clamp(64px,8.5vw,108px); }
-  .hero-image-backdrop, .hero-subject-cutout { top: -6%; right: -18%; width: min(94vw,1100px); height: 112%; }
+  .hero-orb { width: min(30%,360px); }
   .course-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .why-grid { gap: 56px; }
   .footer-links { gap: 48px; }
@@ -39,8 +39,7 @@
   .hero-actions { margin-top: 22px; }
   .hero-mantra { margin-top: 25px; }
   .hero-proof { width: min(100%,520px); flex-direction: column; align-items: flex-start; gap: 13px; margin-top: 21px; }
-  .hero-image-backdrop { top: 14%; right: -40vw; width: 145vw; height: 70%; }
-  .hero-subject-cutout { display: none; }
+  .hero-orb { left: 78%; width: min(43%,320px); opacity: .34; }
   .hero-photo-caption { max-width: 210px; }
   .hero-scroll { position: relative; left: auto; bottom: auto; width: fit-content; margin: 0 auto 25px; transform: none; }
   .hero-scroll i { height: 22px; }
