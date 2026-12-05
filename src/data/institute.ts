@@ -1,6 +1,5 @@
 export const institute = {
   name: 'The Orbit Computer Academy',
-  shortName: 'Orbit',
   contactPerson: 'Sir Adnan',
   phoneDisplay: '03377236875',
   phone: '+923377236875',
