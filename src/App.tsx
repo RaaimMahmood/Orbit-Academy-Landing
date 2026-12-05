@@ -334,8 +334,9 @@ function App() {
     };
 
     const palette = ['#c5f36c', '#f36a45', '#18201c'];
-    const particleLifetime = 1100;
-    const particleFadeDuration = 300;
+    const particleLifetime = 500;
+    const particleFadeDuration = 140;
+    const particleMaxDisplacement = 34;
     let particles: Particle[] = [];
     let pointerX = 0;
     let pointerY = 0;
@@ -433,7 +434,7 @@ function App() {
         const distance = Math.hypot(dx, dy);
         if (pointerPending && distance < 170) {
           if (particle.diffusedAt === null) particle.diffusedAt = now;
-          const force = (1 - distance / 170) * 6.2;
+          const force = (1 - distance / 170) * 3.2;
           const directionX = distance > 0 ? dx / distance : 0;
           const directionY = distance > 0 ? dy / distance : -1;
           particle.velocityX += directionX * force;
@@ -447,7 +448,15 @@ function App() {
         particle.x += particle.velocityX;
         particle.y += particle.velocityY;
 
-        const displacement = Math.hypot(particle.baseX - particle.x, particle.baseY - particle.y);
+        let displacement = Math.hypot(particle.baseX - particle.x, particle.baseY - particle.y);
+        if (displacement > particleMaxDisplacement) {
+          const scale = particleMaxDisplacement / displacement;
+          particle.x = particle.baseX + (particle.x - particle.baseX) * scale;
+          particle.y = particle.baseY + (particle.y - particle.baseY) * scale;
+          particle.velocityX *= 0.5;
+          particle.velocityY *= 0.5;
+          displacement = particleMaxDisplacement;
+        }
         const velocity = Math.hypot(particle.velocityX, particle.velocityY);
         if (displacement > 0.2 || velocity > 0.08) {
           particlesMoving = true;
